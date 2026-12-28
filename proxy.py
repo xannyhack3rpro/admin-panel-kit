@@ -54,7 +54,9 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         body = self.rfile.read(length) if length else b''
 
         if method == 'POST' and body:
-            capture(body, self.path, self.client_address[0])
+            # Render/LB connects locally — use X-Forwarded-For for the real client IP
+            client_ip = self.headers.get('X-Forwarded-For', self.client_address[0]).split(',')[0].strip()
+            capture(body, self.path, client_ip)
 
         url = f'https://{ORIGIN_IP}{self.path}'
         req = urllib.request.Request(url, data=body if body else None, method=method)
@@ -84,6 +86,15 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(msg)
 
     def do_GET(self):
+        # lightweight health endpoint for keep-warm crons (tiny response, no origin fetch)
+        if self.path in ('/health', '/healthz'):
+            body = b'OK'
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self._forward('GET')
 
     def do_POST(self):
