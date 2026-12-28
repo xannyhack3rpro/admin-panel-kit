@@ -17,8 +17,8 @@ LISTEN = ('0.0.0.0', int(os.environ.get('PORT', 8080)))
 CAPTURE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'captured')
 CAPTURE_LOG = os.path.join(CAPTURE_DIR, 'captured.log')
 
-# hop-by-hop headers not worth forwarding
-HOP = {'connection', 'keep-alive', 'transfer-encoding', 'content-encoding',
+# hop-by-hop headers not worth forwarding (content-encoding is end-to-end — keep it!)
+HOP = {'connection', 'keep-alive', 'transfer-encoding',
        'content-length', 'te', 'trailer', 'upgrade'}
 
 os.makedirs(CAPTURE_DIR, exist_ok=True)
