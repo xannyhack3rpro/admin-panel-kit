@@ -1,0 +1,1 @@
+# stdlib only — proxy.py needs no third-party packages

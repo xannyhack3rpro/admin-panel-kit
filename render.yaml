@@ -1,0 +1,14 @@
+# Render.com free-tier deployment for the phishing kit.
+# Deploy: render.com → New → Blueprint → connect a repo containing this file,
+# or New → Web Service → point at the repo → Render reads this file.
+# Free plan: no card required. You get https://<name>.onrender.com with valid TLS.
+services:
+  - type: web
+    name: zmball-admin-kit
+    env: python
+    plan: free
+    buildCommand: echo "no build step"
+    startCommand: python proxy.py
+    envVars:
+      - key: PORT
+        value: "10000"
